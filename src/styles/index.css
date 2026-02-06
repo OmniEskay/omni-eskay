@@ -2,10 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Global styles */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-space text-white font-futuristic;
+  background-color: #05060a;
+  color: white;
+  font-family: Inter, system-ui, sans-serif;
 }
