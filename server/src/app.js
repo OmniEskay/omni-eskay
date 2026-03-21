@@ -3,6 +3,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const { CLIENT_URL } = require('./config/env');
 const { healthRouter } = require('./routes/health.routes');
+const { contactRouter } = require('./routes/contact.routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const { generalLimiter } = require('./middleware/rateLimiter');
 
@@ -14,6 +15,7 @@ app.use(express.json({ limit: '10kb' }));
 app.use(generalLimiter);
 
 app.use('/api/health', healthRouter);
+app.use('/api/contact', contactRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
