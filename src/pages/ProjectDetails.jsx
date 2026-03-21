@@ -16,23 +16,27 @@ export default function ProjectDetails() {
       <p className="max-w-2xl text-gray-300 mb-6">{project.description}</p>
 
       <div className="flex gap-4">
-        <a
-          href={project.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-outline"
-        >
-          GitHub
-        </a>
+        {project.github && (
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-outline"
+          >
+            GitHub
+          </a>
+        )}
 
-        <a
-          href={project.live}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-primary"
-        >
-          Live Demo
-        </a>
+        {project.live && (
+          <a
+            href={project.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+          >
+            Live Demo
+          </a>
+        )}
       </div>
     </section>
   );

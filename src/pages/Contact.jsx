@@ -10,6 +10,8 @@ export default function Contact() {
 
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -32,16 +34,33 @@ export default function Contact() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setApiError("");
 
     if (!validate()) return;
 
-    // Placeholder for secure backend integration
-    // fetch("/api/contact", { method: "POST", body: JSON.stringify(form) })
+    setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
 
-    setSubmitted(true);
-    setForm({ name: "", email: "", message: "" });
+      if (!res.ok) {
+        setApiError(data.message || "Something went wrong.");
+        return;
+      }
+
+      setSubmitted(true);
+      setForm({ name: "", email: "", message: "" });
+    } catch {
+      setApiError("Failed to send message. Please try again later.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -61,6 +80,12 @@ export default function Contact() {
         {submitted && (
           <div className="mb-6 p-4 rounded bg-green-900/30 border border-green-700 text-sm">
             Message sent successfully. I’ll get back to you soon.
+          </div>
+        )}
+
+        {apiError && (
+          <div className="mb-6 p-4 rounded bg-red-900/30 border border-red-700 text-sm text-red-300">
+            {apiError}
           </div>
         )}
 
@@ -110,7 +135,9 @@ export default function Contact() {
             )}
           </div>
 
-          <Button type="submit">Send Message</Button>
+          <Button type="submit" disabled={sending}>
+            {sending ? "Sending..." : "Send Message"}
+          </Button>
         </form>
       </div>
     </section>
