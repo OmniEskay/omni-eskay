@@ -1,81 +1,116 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
 
 export default function ProjectCard({ project }) {
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [iframeError, setIframeError] = useState(false);
+
+  const liveUrl = project.liveUrl ?? project.live ?? null;
+  const { fallbackImage, name, description, tech = [] } = project;
+
+  const showIframe = liveUrl && !fallbackImage && !iframeError;
+  const showFallback = !showIframe;
+
   return (
-    <div
-      className="relative group transition-all duration-200"
-      aria-label={`${project.name} project card`}
+    <a
+      href={liveUrl || "#"}
+      target={liveUrl ? "_blank" : "_self"}
+      rel="noopener noreferrer"
+      className="group block aspect-square rounded-2xl overflow-hidden relative
+        border border-white/10 hover:border-gold/40
+        shadow-lg hover:shadow-xl hover:shadow-gold/10
+        transition-all duration-300 hover:scale-[1.03]
+        focus:outline-none focus:ring-2 focus:ring-gold/50"
+      aria-label={`Open ${name} live site`}
     >
-      <div
-        className="w-64 h-64 rounded-full bg-gradient-to-br from-[#e8c670] via-[#d4af37] to-[#b8972e]
-        flex items-center justify-center shadow-xl hover:shadow-2xl hover:shadow-[#d4af37]/30
-        group-hover:scale-105 transition-all duration-300 ease-out
-        ring-4 ring-[#d4af37]/20 group-hover:ring-[#d4af37]/45
-        relative overflow-hidden"
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      {/* ── Content layer ── */}
 
-        <span className="text-center font-bold text-white px-6 text-xl relative z-10 drop-shadow-lg">
-          {project.name}
-        </span>
+      {/* Loading skeleton */}
+      {showIframe && !iframeLoaded && (
+        <div className="absolute inset-0 z-10 animate-pulse bg-gray-800" />
+      )}
 
-        <div className="absolute -bottom-4 -right-4 w-16 h-16 bg-[#d4af37]/20 rounded-full blur-lg group-hover:blur-xl transition-all duration-500" />
-        <div className="absolute -top-4 -left-4 w-12 h-12 bg-[#e8c670]/25 rounded-full blur-lg group-hover:blur-xl transition-all duration-500" />
-      </div>
+      {/* Live preview iframe */}
+      {showIframe && (
+        <iframe
+          src={liveUrl}
+          title={name}
+          loading="lazy"
+          sandbox="allow-scripts allow-same-origin"
+          className="w-full h-full pointer-events-none border-0"
+          onLoad={() => setIframeLoaded(true)}
+          onError={() => setIframeError(true)}
+        />
+      )}
 
-      <div
-        className="pointer-events-none absolute inset-0 rounded-full
-        opacity-0 group-hover:opacity-100 transition-all duration-300
-        flex flex-col items-center justify-center px-6
-        bg-gradient-to-t from-[#8b6f1f]/95 via-[#a67c00]/92 to-[#b8972e]/88
-        backdrop-blur-sm border-2 border-[#d4af37]/40
-        group-hover:border-[#e8c670]/55"
-      >
-        <p className="mb-4 text-center text-[#fff9e6] text-base font-medium leading-snug line-clamp-3 drop-shadow">
-          {project.description}
-        </p>
+      {/* Fallback: screenshot image */}
+      {showFallback && fallbackImage && (
+        <img
+          src={fallbackImage}
+          alt={`${name} preview`}
+          className="w-full h-full object-cover"
+        />
+      )}
 
-        <div className="flex flex-wrap justify-center gap-2 max-w-full">
-          {project.tech.map((tech, index) => (
-            <span
-              key={index}
-              className="inline-flex items-center px-3 py-1 rounded-full
-              bg-gradient-to-r from-[#d4af37]/25 to-[#b8972e]/35
-              text-[#fff5d9] text-sm font-semibold
-              border border-[#d4af37]/45"
-            >
-              {tech}
+      {/* Fallback: styled placeholder */}
+      {showFallback && !fallbackImage && (
+        <div className="w-full h-full flex items-center justify-center
+          bg-gradient-to-br from-[#0d1117] via-[#0b1020] to-[#05060a] relative overflow-hidden">
+          {/* Decorative glow rings */}
+          <div className="absolute w-48 h-48 rounded-full border border-gold/10
+            top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+          <div className="absolute w-32 h-32 rounded-full border border-gold/15
+            top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+          <div className="absolute inset-0 bg-nebula-glow opacity-20" />
+          <span className="relative z-10 text-gold font-bold text-2xl text-center px-6 drop-shadow-lg
+            tracking-wide">
+            {name}
+          </span>
+        </div>
+      )}
+
+      {/* ── Hover overlay ── */}
+      <div className="absolute inset-0 pointer-events-none
+        opacity-0 group-hover:opacity-100 transition-opacity duration-300
+        bg-gradient-to-t from-black/95 via-black/75 to-black/20
+        flex flex-col justify-between p-5">
+
+        {/* Top-right: Visit Site badge */}
+        <div className="flex justify-end">
+          {liveUrl && (
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-gold
+              bg-black/60 border border-gold/30 rounded-full px-3 py-1 backdrop-blur-sm">
+              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round"
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              Visit Site
             </span>
-          ))}
+          )}
+        </div>
+
+        {/* Bottom: name, description, tech */}
+        <div>
+          <h3 className="text-white text-lg font-bold mb-1.5 leading-snug">{name}</h3>
+          {description && (
+            <p className="text-gray-300 text-sm leading-relaxed mb-3 line-clamp-2">
+              {description}
+            </p>
+          )}
+          {tech.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {tech.map((t, i) => (
+                <span
+                  key={i}
+                  className="text-xs px-2 py-0.5 rounded-full
+                    bg-gold/10 border border-gold/25 text-gold font-medium"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-
-      <div className="absolute bottom-4 inset-x-0 flex justify-center">
-        <Link
-          to={`/projects/${project.id}`}
-          className="inline-flex items-center gap-2 px-4 py-2
-          rounded-full bg-black/70 text-[#e8c670] text-sm font-semibold
-          border border-[#e8c670]/40 backdrop-blur
-          hover:bg-[#e8c670] hover:text-black
-          transition-all duration-300
-          focus:outline-none focus:ring-2 focus:ring-[#e8c670]/60"
-        >
-          View Details
-          <svg
-            className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 7l5 5m0 0l-5 5m5-5H6"
-            />
-          </svg>
-        </Link>
-      </div>
-    </div>
+    </a>
   );
 }

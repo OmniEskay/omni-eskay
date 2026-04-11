@@ -35,18 +35,43 @@ export default function Projects() {
   }, []);
 
   return (
-    <section className="py-20 px-6">
-      <h2 className="text-4xl text-center mb-12">Projects</h2>
+    <section className="relative py-24 px-6">
+      {/* Background nebula glow */}
+      <div className="absolute inset-0 bg-nebula-glow opacity-25 pointer-events-none" />
 
-      {loading ? (
-        <p className="text-center text-gray-400">Loading projects...</p>
-      ) : (
-        <div className="flex flex-wrap justify-center gap-12">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
+      <div className="relative max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="mb-14 text-center">
+          <h1 className="text-gold text-4xl md:text-5xl font-bold mb-4 tracking-tight">
+            Projects
+          </h1>
+          <p className="text-gray-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+            A selection of things I've built — click any card to visit the live site.
+          </p>
+          <div className="mt-6 mx-auto w-16 h-px bg-gold/40" />
         </div>
-      )}
+
+        {/* Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="aspect-square rounded-2xl animate-pulse
+                  bg-white/5 border border-white/10"
+              />
+            ))}
+          </div>
+        ) : projects.length === 0 ? (
+          <p className="text-center text-gray-500">No projects to display.</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+            {projects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
