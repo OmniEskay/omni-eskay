@@ -5,22 +5,37 @@ export default function ProjectCard({ project }) {
   const [iframeError, setIframeError] = useState(false);
 
   const liveUrl = project.liveUrl ?? project.live ?? null;
-  const { fallbackImage, name, description, tech = [] } = project;
+  const githubUrl = project.github ?? null;
+  const { fallbackImage, name = "Untitled Project", description, tech = [] } = project;
+  const safeTech = Array.isArray(tech) ? tech.filter(Boolean) : [];
+  const primaryHref = liveUrl || githubUrl || null;
 
   const showIframe = liveUrl && !fallbackImage && !iframeError;
   const showFallback = !showIframe;
 
   return (
     <a
-      href={liveUrl || "#"}
-      target={liveUrl ? "_blank" : "_self"}
-      rel="noopener noreferrer"
+      href={primaryHref || "#"}
+      target={primaryHref ? "_blank" : "_self"}
+      rel={primaryHref ? "noopener noreferrer" : undefined}
+      aria-disabled={!primaryHref}
+      onClick={(event) => {
+        if (!primaryHref) {
+          event.preventDefault();
+        }
+      }}
       className="group block aspect-square rounded-2xl overflow-hidden relative
         border border-white/10 hover:border-gold/40
         shadow-lg hover:shadow-xl hover:shadow-gold/10
         transition-all duration-300 hover:scale-[1.03]
         focus:outline-none focus:ring-2 focus:ring-gold/50"
-      aria-label={`Open ${name} live site`}
+      aria-label={
+        liveUrl
+          ? `Open ${name} live site`
+          : githubUrl
+            ? `Open ${name} repository`
+            : `${name} project`
+      }
     >
       {/* ── Content layer ── */}
 
@@ -76,14 +91,14 @@ export default function ProjectCard({ project }) {
 
         {/* Top-right: Visit Site badge */}
         <div className="flex justify-end">
-          {liveUrl && (
+          {primaryHref && (
             <span className="flex items-center gap-1.5 text-xs font-semibold text-gold
               bg-black/60 border border-gold/30 rounded-full px-3 py-1 backdrop-blur-sm">
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round"
                   d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
-              Visit Site
+              {liveUrl ? "Visit Site" : "View Repo"}
             </span>
           )}
         </div>
@@ -96,9 +111,9 @@ export default function ProjectCard({ project }) {
               {description}
             </p>
           )}
-          {tech.length > 0 && (
+          {safeTech.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {tech.map((t, i) => (
+              {safeTech.map((t, i) => (
                 <span
                   key={i}
                   className="text-xs px-2 py-0.5 rounded-full

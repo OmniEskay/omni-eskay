@@ -1,38 +1,9 @@
-import { useState, useEffect } from "react";
-import { projects as staticProjects } from "../features/projects/projectsData";
 import ProjectCard from "../features/projects/ProjectCard";
+import Button from "../components/ui/Button";
+import { useGithubProjects } from "../hooks/useGithubProjects";
 
 export default function Projects() {
-  const [projects, setProjects] = useState(staticProjects);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const res = await fetch("/api/projects");
-        const data = await res.json();
-
-        if (res.ok && data.data?.length) {
-          const mapped = data.data.map((repo) => ({
-            id: repo.name,
-            name: repo.name,
-            description: repo.description || "No description available.",
-            tech: repo.topics?.length ? repo.topics : [repo.language].filter(Boolean),
-            github: repo.url,
-            live: null,
-            stars: repo.stars,
-          }));
-          setProjects(mapped);
-        }
-      } catch {
-        // keep static data on failure
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProjects();
-  }, []);
+  const { projects, loading, error, refetch } = useGithubProjects();
 
   return (
     <section className="relative py-24 px-6">
@@ -46,7 +17,7 @@ export default function Projects() {
             Projects
           </h1>
           <p className="text-gray-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-            A selection of things I've built — click any card to visit the live site.
+            A live view of my GitHub repositories, refreshed automatically from GitHub.
           </p>
           <div className="mt-6 mx-auto w-16 h-px bg-gold/40" />
         </div>
@@ -57,10 +28,36 @@ export default function Projects() {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="aspect-square rounded-2xl animate-pulse
-                  bg-white/5 border border-white/10"
-              />
+                className="aspect-square rounded-2xl border border-white/10 overflow-hidden
+                  bg-gradient-to-br from-white/10 via-white/5 to-transparent animate-pulse"
+              >
+                <div className="h-full w-full p-5 flex flex-col justify-between">
+                  <div className="flex justify-end">
+                    <div className="h-6 w-24 rounded-full bg-white/10" />
+                  </div>
+                  <div className="space-y-3">
+                    <div className="h-6 w-3/4 rounded bg-white/10" />
+                    <div className="space-y-2">
+                      <div className="h-3 w-full rounded bg-white/10" />
+                      <div className="h-3 w-5/6 rounded bg-white/10" />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <div className="h-6 w-16 rounded-full bg-white/10" />
+                      <div className="h-6 w-20 rounded-full bg-white/10" />
+                      <div className="h-6 w-14 rounded-full bg-white/10" />
+                    </div>
+                  </div>
+                </div>
+              </div>
             ))}
+          </div>
+        ) : error ? (
+          <div className="max-w-xl mx-auto text-center rounded-2xl border border-white/10 bg-white/5 p-8">
+            <p className="text-lg text-white mb-3">{error}</p>
+            <p className="text-sm text-gray-400 mb-6">
+              The portfolio projects feed is temporarily unavailable.
+            </p>
+            <Button onClick={refetch}>Retry</Button>
           </div>
         ) : projects.length === 0 ? (
           <p className="text-center text-gray-500">No projects to display.</p>
