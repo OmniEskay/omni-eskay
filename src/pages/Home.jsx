@@ -1,15 +1,38 @@
 import Button from "../components/ui/Button";
 import { Link } from "react-router-dom";
-import homeBg from "../assets/media/HOME.jpg";
+import { useEffect, useRef } from "react";
+import backgroundVideo from "../assets/media/Background.mp4";
 
 export default function Home() {
+  const videoRef = useRef(null);
+
+  // React assigns `muted` as a DOM property but never writes the `muted`
+  // attribute, so the browser's autoplay policy can still block playback.
+  // Force it muted and start playback once the element is mounted.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    const play = video.play();
+    if (play && typeof play.catch === "function") {
+      play.catch(() => {});
+    }
+  }, []);
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${homeBg})` }}
-      />
+
+      <video
+        ref={videoRef}
+        className="absolute inset-0 h-full w-full object-cover"
+        autoPlay
+        loop
+        muted
+        playsInline
+        aria-hidden="true"
+      >
+        <source src={backgroundVideo} type="video/mp4" />
+      </video>
 
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-black/90" />
       <div className="absolute inset-0 bg-nebula-glow opacity-40" />
